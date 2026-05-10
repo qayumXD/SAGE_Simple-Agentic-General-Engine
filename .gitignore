@@ -1,0 +1,35 @@
+# Ignore Python cache files
+__pycache__/
+*.py[cod]
+
+# Ignore virtual environment directories
+venv/
+.env/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore user-specific files
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Ignore application-specific files
+~/.local/share/sage/sessions/
+
+# Ignore logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Ignore IDE-specific files
+.vscode/
+.idea/
+*.iml
+
+# Ignore build artifacts
+build/
+dist/
+*.egg-info/

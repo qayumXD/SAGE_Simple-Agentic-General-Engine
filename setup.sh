@@ -11,7 +11,7 @@ echo "=== SAGE Setup ==="
 
 # 1. Install Python deps
 echo "[1/3] Installing Python dependencies..."
-pip install rich prompt_toolkit ollama --break-system-packages --quiet
+python3 -m pip install -r "$SAGE_DIR/requirements.txt" --break-system-packages --quiet
 
 # 2. Copy agent to a permanent location
 echo "[2/3] Installing sage to $INSTALL_DIR..."

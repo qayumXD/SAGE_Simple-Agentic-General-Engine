@@ -114,6 +114,8 @@ def confirm_dangerous_command(cmd: str) -> bool:
 def create_file(args: dict) -> ToolResult:
     path    = args.get("path") or args.get("filename")
     content = args.get("content", "")
+    if not path:
+        return ToolResult(success=False, output="", error="create_file: missing 'path'")
     try:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -128,6 +130,8 @@ def create_file(args: dict) -> ToolResult:
       '{"path": "file.md"}')
 def read_file(args: dict) -> ToolResult:
     path = args.get("path") or args.get("filename")
+    if not path:
+        return ToolResult(success=False, output="", error="read_file: missing 'path'")
     try:
         content = Path(path).read_text(encoding="utf-8")
         truncated = len(content) > 5000
@@ -144,6 +148,8 @@ def read_file(args: dict) -> ToolResult:
       '{"path": "."}')
 def list_directory(args: dict) -> ToolResult:
     path = args.get("path", ".")
+    if not path:
+        return ToolResult(success=False, output="", error="list_directory: missing 'path'")
     try:
         entries = sorted(Path(path).iterdir(), key=lambda e: (e.is_file(), e.name))
         lines   = [f"{'📁' if e.is_dir() else '📄'} {e.name}" for e in entries]
@@ -160,6 +166,8 @@ def run_command(args: dict) -> ToolResult:
     cmd = args.get("command")
     cwd = args.get("cwd", ".")
     confirm = args.get("confirm", False)
+    if not cmd:
+        return ToolResult(success=False, output="", error="run_command: missing 'command'")
     try:
         # Block obviously dangerous commands unless explicitly confirmed
         if cmd and any(p in cmd for p in DANGEROUS_COMMAND_PATTERNS):
@@ -198,6 +206,8 @@ def pandoc_convert(args: dict) -> ToolResult:
     inp = args.get("input")
     out = args.get("output")
     extra_args = args.get("extra_args", "")
+    if not inp or not out:
+        return ToolResult(success=False, output="", error="pandoc_convert: missing 'input' or 'output'")
     cmd = ["pandoc", inp, "-o", out]
     if extra_args:
         cmd += extra_args.split()
@@ -218,6 +228,8 @@ def pandoc_convert(args: dict) -> ToolResult:
 def drawio_export(args: dict) -> ToolResult:
     inp    = args.get("input")
     fmt    = args.get("format", "png")
+    if not inp:
+        return ToolResult(success=False, output="", error="drawio_export: missing 'input'")
     out    = args.get("output", inp.replace(".drawio", f".{fmt}"))
     # draw.io Desktop CLI flags
     cmd = ["draw.io", "--export", f"--format={fmt}", f"--output={out}", inp]
@@ -240,6 +252,8 @@ def drawio_export(args: dict) -> ToolResult:
 def append_file(args: dict) -> ToolResult:
     path    = args.get("path")
     content = args.get("content", "")
+    if not path:
+        return ToolResult(success=False, output="", error="append_file: missing 'path'")
     try:
         with open(path, "a", encoding="utf-8") as f:
             f.write("\n" + content)
@@ -496,19 +510,20 @@ def extract_and_run_tools(text: str) -> tuple[str, list[str]]:
     results = []
     def replacer(match):
         raw = match.group(1).strip()
+        name = "(unknown)"
         try:
             call = json.loads(raw)
             name = call.get("tool")
             args = call.get("args", {})
             if name not in TOOLS:
-                result_obj = ToolResult(success=False, error=f"Unknown tool: {name}")
+                result_obj = ToolResult(success=False, output="", error=f"Unknown tool: {name}")
             else:
                 result_obj = TOOLS[name]["func"](args)
                 # Ensure it's a ToolResult
                 if not isinstance(result_obj, ToolResult):
                     result_obj = ToolResult(success=True, output=str(result_obj))
         except json.JSONDecodeError as e:
-            result_obj = ToolResult(success=False, error=f"Invalid tool JSON: {e}\nRaw: {raw}")
+            result_obj = ToolResult(success=False, output="", error=f"Invalid tool JSON: {e}\nRaw: {raw}")
         
         # Format for user (pretty status)
         status = "✓" if result_obj.success else "✗"

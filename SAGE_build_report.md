@@ -2,6 +2,10 @@
 
 > *What was built, where it falls short, and where it can go next.*
 
+## Update (May 2026)
+
+Some items described as gaps later in this report have since been implemented in `agent.py` (notably: streaming output, structured `ToolResult` tool responses, basic session summarization/pruning, and an interactive safety confirmation gate for dangerous shell commands). For the most up-to-date “what changed” summary, see `IMPROVEMENTS.md`.
+
 ---
 
 ## 1. What Was Built
